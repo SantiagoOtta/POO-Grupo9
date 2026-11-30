@@ -34,6 +34,7 @@ public class Juego {
     private Mercader mercader;
     private int ranura;
     private EstadisticasDeRun estadisticas;
+    private int derrotasConElJuez;
 
 
     public Juego() {
@@ -43,6 +44,7 @@ public class Juego {
         this.mercader = null;
         this.ranura = 1;
         this.estadisticas = new EstadisticasDeRun();
+        this.derrotasConElJuez = 0;
     }
 
     public void iniciar() {
@@ -157,6 +159,7 @@ public class Juego {
         encuentrosMercader = 0;
         mercader = null;
         estadisticas = new EstadisticasDeRun();
+        derrotasConElJuez = 0;
     }
 
     public void otorgarRecompensa(Personaje personaje) {
@@ -402,13 +405,19 @@ public class Juego {
                     + "Cuando salís, la puerta ya no está.");
         } else {
             Dialogos.mostrar("Te acercás a la puerta de madera del ala oeste, idéntica a la del ala este. "
-                    + "Del otro lado se oye una voz, perdida en el fondo de tu alma.\n\n"
+                    + "Del otro lado s  e oye una voz, perdida en el fondo de tu alma.\n\n"
                     + "Sentís que se abre con un recuerdo. Para entrar necesitás la Persona \"La voz de mamá\".");
         }
     }
 
     private boolean puertaJefe() throws DisolucionException, RecuerdoPerdidoException {
         if (jugador.isTieneLlave() && jugador.isTieneRecuerdoClave()) {
+            String aviso = "";
+            if (derrotasConElJuez > 0) {
+                aviso = "\n\nYa caíste " + (derrotasConElJuez == 1 ? "una vez" : derrotasConElJuez + " veces")
+                        + " frente al Juez, y cada derrota te costó un recuerdo. Ahora tenés "
+                        + jugador.getRecuerdos().size() + ". Quizás te convenga volver al bosque antes de entrar.\";";
+            }
             boolean entrar = Dialogos.confirmar("La oscuridad se retira por completo. La puerta es enorme, de hierro negro, "
                     + "y del otro lado alguien te espera desde hace mucho.\n\n"
                     + "Tenés la llave y el recuerdo clave. ¿Entrás?");
@@ -435,7 +444,7 @@ public class Juego {
         Dialogos.mostrar("Metés la llave en la cerradura y apoyás el último grito en el hueco de al lado. La puerta se abre sin ruido.\n\n"
                 + "Del otro lado hay una sala enorme, vacía, con el piso cubierto de ceniza. Huele a plaza después de una ejecución.");
         Elemento elemento = elementoAlAzar();
-        JefeFinal juez = new JefeFinal(elemento, 120, debilidadDe(elemento), 15, 2);
+        JefeFinal juez = new JefeFinal(elemento, 120, debilidadDe(elemento), 15, 2, 140);
         ArrayList<Enemigo> enemigos = new ArrayList<>();
         enemigos.add(juez);
         boolean ganaste = new GrupoDeEnemigos(enemigos).interactuar(jugador);
@@ -443,6 +452,7 @@ public class Juego {
             estadisticas.sumarCombate();
             victoria();
         } else {
+            derrotasConElJuez++;
             jugador.disolver();
         }
         return ganaste;
@@ -550,6 +560,7 @@ public class Juego {
     private boolean combateDelBosque() {
         boolean masFuertes = jugador.getRecuerdos().size() >= 12 && Math.random() < 0.5;
         ArrayList<Enemigo> sombras = new ArrayList<>();
+        int maximo = jugador.getRecuerdos().size() < 6 ? 2 : 3;
         int cantidad = 1 + (int) (Math.random() * 3);
         for (int i = 0; i < cantidad; i++) {
             sombras.add(crearSombra(masFuertes));
@@ -742,6 +753,10 @@ public class Juego {
         if (posibles.isEmpty()) {
             return null;
         }
+        Recuerdo clave = recuerdoClaveFaltante(posibles);
+        if (clave != null && Math.random() < 0.3) {
+            return clave;
+        }
         if (tendencia != null && Math.random() < 0.5) {
             ArrayList<Recuerdo> delElemento = new ArrayList<>();
             for (Recuerdo recuerdo : posibles) {
@@ -754,6 +769,18 @@ public class Juego {
             }
         }
         return posibles.get((int) (Math.random() * posibles.size()));
+    }
+
+    private Recuerdo recuerdoClaveFaltante(ArrayList<Recuerdo> posibles) {
+        for (Recuerdo recuerdo : posibles) {
+            if (puertasReveladas >= 1 && recuerdo.getNombre().equals("La casa de la infancia")) {
+                return recuerdo;
+            }
+            if (puertasReveladas >= 3 && recuerdo.getNombre().equals("La voz de mamá")) {
+                return recuerdo;
+            }
+        }
+        return null;
     }
 
     private Recuerdo[] stockDelMercader() {
@@ -850,23 +877,23 @@ public class Juego {
         int cantidad = jugador.getRecuerdos().size();
         if (puertasReveladas < 1 && cantidad >= 6) {
             puertasReveladas = 1;
-            Dialogos.mostrar("Al volver al castillo notas que el entorno se ve mas nitido, las sombras se van esclareciendo, el castillo tomando su forma original. "
-                    + "Las paredes asperas de piedras en forma de ladrillos, el suelo de un granito liso, resquebrajado y agrietado por los años.\n\n"
-                    + "Pero no es todo, el castillo todavia es difuso en algunas zonas, fragmentos de sombra, una densa oscuridad infinita como la primera vez que despertaste, "
+            Dialogos.mostrar("Al volver al castillo notás que el entorno se ve más nítido, las sombras se van esclareciendo, el castillo tomando su forma original. "
+                    + "Las paredes ásperas de piedras en forma de ladrillos, el suelo de un granito liso, resquebrajado y agrietado por los años.\n\n"
+                    + "Pero no es todo, el castillo todavía es difuso en algunas zonas, fragmentos de sombra, una densa oscuridad infinita como la primera vez que despertaste, "
                     + "pareciera que intenta esconder algo.\n\n"
-                    + "En el ala este se descubre una puerta de madera gastada, tanto o mas que el mismo castillo.");
+                    + "En el ala este se descubre una puerta de madera gastada, tanto o más que el mismo castillo.");
         }
         if (puertasReveladas < 2 && cantidad >= 8) {
             puertasReveladas = 2;
-            Dialogos.mostrar("Otra vez el castillo cambió, ahora ves un techo aunque caido a pedazos, trozos de madera astillados balanceandose por hilos de fibras rotas. "
+            Dialogos.mostrar("Otra vez el castillo cambió, ahora ves un techo aunque caído a pedazos, trozos de madera astillados balanceándose por hilos de fibras rotas. "
                     + "Las arañas sin velas oxidadas, las antorchas en las paredes reducidas a cenizas.\n\n"
                     + "Al fondo, donde la oscuridad cesa a pesar de su amargura, se entrevé una puerta enorme. "
-                    + "No llegas a verla en detalle, pero lo que espera al otro lado es evidentemente abrumador, desprende un aura de panico indescriptible para el verdugo. Como si en cierto punto supiese lo que le espera.");
+                    + "No llegás a verla en detalle, pero lo que espera al otro lado es evidentemente abrumador, desprende un aura de pánico indescriptible para el verdugo. Como si en cierto punto supiese lo que le espera.");
         }
         if (puertasReveladas < 3 && cantidad >= 10) {
             puertasReveladas = 3;
-            Dialogos.mostrar("El castillo y todo su alrededor ya cobra el color y la vida (o lo que queda de ella) que deberia. Ya podes verlo casi como cuando lo veias con tus propios ojos en vida.\n\n"
-                    + "En el ala oeste se revela una puerta de madera, identica a la del ala este, de ella se oye una voz perdida en el fondo de tu alma.");
+            Dialogos.mostrar("El castillo y todo su alrededor ya cobra el color y la vida (o lo que queda de ella) que debería. Ya podés verlo casi como cuando lo veías con tus propios ojos en vida.\n\n"
+                    + "En el ala oeste se revela una puerta de madera, idéntica a la del ala este, de ella se oye una voz perdida en el fondo de tu alma.");
         }
     }
 
@@ -879,7 +906,7 @@ public class Juego {
 
     private String descripcionCastillo() {
         if (puertasReveladas == 0) {
-            return "El castillo esta envuelto en niebla. Apenas se distinguen muros y diagonales. "
+            return "El castillo está envuelto en niebla. Apenas se distinguen muros y diagonales. "
                     + "Adentro no se ve nada." + textoDelMercader() + "\n\nAfuera, el bosque espera.";
         }
         StringBuilder texto = new StringBuilder("La oscuridad cesa, se ven muros de piedra, un patio y corredores vacíos.");

@@ -1,6 +1,5 @@
 package core;
 
-import excepciones.RecuerdoPerdidoException;
 import recuerdos.Recuerdo;
 import recuerdos.RecuerdoDeLugar;
 import recuerdos.Reutilizable;
@@ -86,13 +85,10 @@ public class Escena {
             lugar = lugares.get(Dialogos.elegir("¿Qué lugar recordás?", botones));
         }
         int vidaAntes = personaje.getVida();
-        try {
-            personaje.usarRecuerdo(lugar);
-        } catch (RecuerdoPerdidoException e) {
+        lugar.activar(personaje);
 
-        }
         Dialogos.actualizarEstado(personaje);
         Dialogos.mostrar("Cerrás los ojos y volvés a " + lugar.getNombre() + ". Recuperás "
-                + (personaje.getVida() - vidaAntes) +  " de vida");
+                + (personaje.getVida() - vidaAntes) + " de vida.");
     }
 }

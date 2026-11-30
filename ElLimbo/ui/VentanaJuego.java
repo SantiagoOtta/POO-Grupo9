@@ -23,6 +23,7 @@ public class VentanaJuego extends JFrame {
     static final Color ROJO = new Color(0xB03A3A);
     static final Color ROJO_CLARO = new Color(0xE0705F);
     static final Color VERDE = new Color(0x7BC47F);
+    static final Color GOLPE = new Color(0x5A1F24);
 
     private JLabel titulo;
     private JLabel narracion;
@@ -30,6 +31,9 @@ public class VentanaJuego extends JFrame {
     private JPanel tarjetas;
     private ArrayList<TarjetaEnemigo> listaTarjetas;
     private PanelEstado panelEstado;
+    private Timer escritura;
+    private String cuerpoNarracion;
+    private int visibles;
 
     public VentanaJuego() {
         super("El Limbo");
@@ -62,6 +66,12 @@ public class VentanaJuego extends JFrame {
         narracion.setForeground(TEXTO);
         narracion.setAlignmentX(Component.CENTER_ALIGNMENT);
         narracion.setMaximumSize(new Dimension(520, Integer.MAX_VALUE));
+        narracion.addMouseListener(new MouseAdapter() {
+            @Override
+            public void mouseClicked(MouseEvent e) {
+                completarTexto();
+            }
+        });
 
         botones = new JPanel();
         botones.setLayout(new BoxLayout(botones, BoxLayout.Y_AXIS));
@@ -108,7 +118,8 @@ public class VentanaJuego extends JFrame {
     }
 
     public void ponerPregunta(String texto, String[] opciones, String[] ayudas, ArrayBlockingQueue<Integer> respuestas) {
-        narracion.setText("<html><div style='width:390px'>" + colorear(texto) + "</div></html>");        botones.removeAll();
+        escribir(texto);
+        botones.removeAll();
         for (int i = 0; i < opciones.length; i++) {
             JButton boton = crearBoton(opciones[i]);
             if (ayudas != null && ayudas[i] != null) {
@@ -127,12 +138,19 @@ public class VentanaJuego extends JFrame {
     }
 
     public void ponerTarjetas(String[] nombres, String[] elementos, int[] vidas, int[] vidasMaximas) {
+        int[] anteriores = new int[listaTarjetas.size()];
+        for (int i = 0; i < listaTarjetas.size(); i++) {
+            anteriores[i] = listaTarjetas.get(i).vida;
+        }
         tarjetas.removeAll();
         listaTarjetas.clear();
         for (int i = 0; i < nombres.length; i++) {
             TarjetaEnemigo tarjeta = new TarjetaEnemigo(i, nombres[i], elementos[i], vidas[i], vidasMaximas[i]);
             listaTarjetas.add(tarjeta);
             tarjetas.add(tarjeta);
+            if (anteriores.length == nombres.length && vidas[i] < anteriores[i]) {
+                parpadear(tarjeta, BOTON);
+            }
         }
         tarjetas.setVisible(true);
         tarjetas.revalidate();
@@ -144,12 +162,73 @@ public class VentanaJuego extends JFrame {
     }
 
     public void pedirObjetivo(String texto, ArrayBlockingQueue<Integer> respuestas) {
-        narracion.setText("<html><div style='width:390px'>" + colorear(texto) + "</div></html>");        botones.removeAll();
+        escribir(texto);
+        botones.removeAll();
         botones.revalidate();
         botones.repaint();
         for (TarjetaEnemigo tarjeta : listaTarjetas) {
             tarjeta.activar(respuestas);
         }
+    }
+
+    private void escribir(String texto) {
+        if (escritura != null) {
+            escritura.stop();
+        }
+        cuerpoNarracion = colorear(texto);
+        int total = cuerpoNarracion.replaceAll("<[^>]*>", "").length();
+        visibles = 0;
+        narracion.setText(envolver(cortar(cuerpoNarracion, 0)));
+        escritura = new Timer(20, e -> {
+            visibles = visibles + 1;
+            if (visibles >= total) {
+                completarTexto();
+            } else {
+                narracion.setText(envolver(cortar(cuerpoNarracion, visibles)));
+            }
+        });
+        escritura.start();
+    }
+
+    private void completarTexto() {
+        if (escritura != null) {
+            escritura.stop();
+        }
+        if (cuerpoNarracion != null) {
+            narracion.setText(envolver(cuerpoNarracion));
+        }
+    }
+
+    private static String envolver(String cuerpo) {
+        return "<html><div style='width:390px'>" + cuerpo + "</div></html>";
+    }
+
+    private static String cortar(String html, int visibles) {
+        StringBuilder mostrado = new StringBuilder();
+        StringBuilder oculto = new StringBuilder();
+        int contados = 0;
+        int i = 0;
+        while (i < html.length()) {
+            if (html.charAt(i) == '<') {
+                int fin = html.indexOf('>', i);
+                String etiqueta = html.substring(i, fin + 1);
+                if (contados < visibles) {
+                    mostrado.append(etiqueta);
+                } else if (etiqueta.equals("<br>")) {
+                    oculto.append(etiqueta);
+                }
+                i = fin + 1;
+            } else {
+                if (contados < visibles) {
+                    mostrado.append(html.charAt(i));
+                } else {
+                    oculto.append(html.charAt(i));
+                }
+                contados++;
+                i++;
+            }
+        }
+        return mostrado + "<font color='" + hexa(FONDO) + "'>" + oculto + "</font>";
     }
 
     private void desactivarTarjetas() {
@@ -219,6 +298,19 @@ public class VentanaJuego extends JFrame {
         });
     }
 
+    static void parpadear(JComponent componente, Color normal) {
+        int[] pasos = {0};
+        Timer timer = new Timer(70, null);
+        timer.addActionListener(e -> {
+            pasos[0]++;
+            componente.setBackground(pasos[0] % 2 == 1 ? GOLPE : normal);
+            if (pasos[0] == 6) {
+                timer.stop();
+            }
+        });
+        timer.start();
+    }
+
     private static String colorear(String texto) {
         String resultado = texto;
         for (Elemento elemento : Elemento.values()) {
@@ -249,11 +341,13 @@ public class VentanaJuego extends JFrame {
     private class TarjetaEnemigo extends JPanel {
 
         private int posicion;
+        private int vida;
         private boolean enPie;
         private ArrayBlockingQueue<Integer> respuestas;
 
         TarjetaEnemigo(int posicion, String nombre, String elemento, int vida, int vidaMaxima) {
             this.posicion = posicion;
+            this.vida = vida;
             this.enPie = vida > 0;
             this.respuestas = null;
 
