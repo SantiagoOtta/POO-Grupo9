@@ -10,7 +10,6 @@ import recuerdos.RecuerdoDeTrauma;
 import recuerdos.Reutilizable;
 import ui.Dialogos;
 
-import java.lang.reflect.Array;
 import java.util.ArrayList;
 
 public class Mercader implements Interactuable {
@@ -86,11 +85,11 @@ public class Mercader implements Interactuable {
         }
         int bonusAntes = personaje.getBonusDaño();
         if (!comprar(recuerdo, personaje)) {
-            return "\"No te alcanza. Ese cuesta " + precio(recuerdo) + "monedas.\"";
+            return "\"No te alcanza. Ese cuesta " + precio(recuerdo) + " monedas.\"";
         }
         String texto = "Le das las monedas y la burbuja se deshace en tus manos. Ahora " + recuerdo.getNombre() + " es tuyo.";
         if (personaje.getBonusDaño() > bonusAntes) {
-            texto = texto + "\n\nCon cada recuerdo que juntás te sentis más entero: +5 de vida máxima y +2 de daño.";
+            texto = texto + "\n\nCon cada recuerdo que juntás te sentís más entero: +5 de vida máxima y +2 de daño.";
         }
         return texto + "\n\n\"Buena elección. ¿Algo más?\"";
     }
@@ -115,7 +114,7 @@ public class Mercader implements Interactuable {
                     + costoDeRecarga(usos) + " monedas";
             ayudas[i] = "Recargado: " + Dialogos.textoAyuda(personaje, recuerdo, 3);
         }
-        botones[gastados.size()] = "<- Volver";
+        botones[gastados.size()] = "← Volver";
 
         int elegido = Dialogos.elegir("\"¿Cuál querés que te arregle? Cobro 5 monedas por cada uso perdido.\"\n\n"
                 + "Tenés " + personaje.getMonedas() + " monedas.", botones, ayudas);

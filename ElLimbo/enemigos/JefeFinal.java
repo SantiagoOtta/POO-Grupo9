@@ -8,10 +8,12 @@ public class JefeFinal extends Enemigo {
     private int faseActual;
     private int cantidadFases;
     private int turnosJugados;
+    private int vidaSegundaFase;
 
-    public JefeFinal(Elemento elemento, int vida, Elemento debilidad, int daño, int cantidadFases) {
+    public JefeFinal(Elemento elemento, int vida, Elemento debilidad, int daño, int cantidadFases, int vidaSegundaFase) {
         super(elemento, vida, debilidad, daño);
         this.cantidadFases = cantidadFases;
+        this.vidaSegundaFase = vidaSegundaFase;
         this.faseActual = 1;
         this.turnosJugados = 0;
     }
@@ -51,7 +53,7 @@ public class JefeFinal extends Enemigo {
 
     public void avanzarFase() {
         faseActual++;
-        vidaMaxima = 160;
+        vidaMaxima = vidaSegundaFase;
         vida = vidaMaxima;
     }
 

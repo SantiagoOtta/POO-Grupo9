@@ -5,7 +5,6 @@ import core.Personaje;
 import recuerdos.Recuerdo;
 import recuerdos.RecuerdoDeHabilidad;
 
-import java.lang.reflect.Array;
 import java.util.ArrayList;
 
 public class LadronDeRecuerdos extends Enemigo {

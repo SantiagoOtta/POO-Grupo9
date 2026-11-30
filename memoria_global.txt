@@ -1,2 +1,0 @@
-HABILIDAD|Brea ardiente|Arrojás brea encendida que se le pega al cuerpo y no se apaga por más que se sacuda.|FUEGO|false
-PERSONA|El sacerdote|Te escuchaba en la penumbra sin hacer preguntas ni juzgarte. Era de los pocos que te hablaban como a una persona.|-|-

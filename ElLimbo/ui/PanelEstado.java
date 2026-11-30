@@ -20,8 +20,10 @@ public class PanelEstado extends JPanel {
     private JButton botonTabla;
     private JDialog ventanaTabla;
     private Timer animacion;
+    private int ultimaVida;
 
     public PanelEstado() {
+        ultimaVida = -1;
         setLayout(new BoxLayout(this, BoxLayout.Y_AXIS));
         setBackground(VentanaJuego.PANEL);
         setPreferredSize(new Dimension(280, 0));
@@ -87,7 +89,7 @@ public class PanelEstado extends JPanel {
         confirmarSalida = crearConfirmacion();
         confirmarSalida.setVisible(false);
 
-        add(encabezado);;
+        add(encabezado);
         add(Box.createVerticalStrut(14));
         add(barraVida);
         add(Box.createVerticalStrut(12));
@@ -113,6 +115,10 @@ public class PanelEstado extends JPanel {
 
     public void ponerEstado(int vida, int vidaMaxima, String textoDatos, String textoRecuerdos, int cantidad) {
         barraVida.setMaximum(vidaMaxima);
+        if (ultimaVida >= 0 && vida < ultimaVida) {
+            VentanaJuego.parpadear(this, VentanaJuego.PANEL);
+        }
+        ultimaVida = vida;
         animarBarra(vida, vidaMaxima);
         datos.setText(textoDatos);
         listaRecuerdos.setText(textoRecuerdos);
@@ -151,7 +157,6 @@ public class PanelEstado extends JPanel {
     public void ponerAviso(String texto) {
         aviso.setText("<html><div style='width:180px'>" + texto + "</div></html>");
     }
-
 
     private JSeparator crearSeparador() {
         JSeparator separador = new JSeparator();

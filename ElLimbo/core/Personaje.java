@@ -187,7 +187,7 @@ public class Personaje {
     private void ajustarCrecimiento(int cantidadAntes) {
         int tramos = recuerdos.size() / 3 - cantidadAntes / 3;
         if (tramos != 0) {
-            vida = vidaMaxima + tramos * 5;
+            vidaMaxima = vidaMaxima + tramos * 5;
             bonusDaño = bonusDaño + tramos * 2;
             if (tramos > 0) {
                 vida = vida + tramos * 5;
