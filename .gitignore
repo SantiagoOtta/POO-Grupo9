@@ -5,3 +5,7 @@ out/
 
 # Compilados Java
 *.class
+
+# Guardados del juego
+partida_*.txt
+memoria_global.txt

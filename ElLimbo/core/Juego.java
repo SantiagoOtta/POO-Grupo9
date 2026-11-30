@@ -35,6 +35,7 @@ public class Juego {
     private int ranura;
     private EstadisticasDeRun estadisticas;
 
+
     public Juego() {
         this.jugador = new Personaje();
         this.puertasReveladas = 0;
@@ -339,6 +340,8 @@ public class Juego {
             if (puertasReveladas >= 3 && !jugador.isTieneRecuerdoClave()) {
                 opciones.add("Acercarte a la puerta del ala oeste");
             }
+
+
 
             int elegida = Dialogos.elegir(descripcionCastillo(), opciones.toArray(new String[0]));
             Dialogos.permitirGuardar(false);
